@@ -1,0 +1,15 @@
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\bin\Debug\net10.0\PetGuardian.Application.deps.json
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\bin\Debug\net10.0\PetGuardian.Application.dll
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\bin\Debug\net10.0\PetGuardian.Application.pdb
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\bin\Debug\net10.0\PetGuardian.Domain.dll
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\bin\Debug\net10.0\PetGuardian.Domain.pdb
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\PetGuardian.Application.csproj.AssemblyReference.cache
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\PetGuardian.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\PetGuardian.Application.AssemblyInfoInputs.cache
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\PetGuardian.Application.AssemblyInfo.cs
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\PetGuardian.Application.csproj.CoreCompileInputs.cache
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\PetGuard.AD030F21.Up2Date
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\PetGuardian.Application.dll
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\refint\PetGuardian.Application.dll
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\PetGuardian.Application.pdb
+C:\Users\masum\petguardian\backend\src\PetGuardian.Application\obj\Debug\net10.0\ref\PetGuardian.Application.dll

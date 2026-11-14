@@ -1,0 +1,11 @@
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\bin\Debug\net10.0\PetGuardian.Domain.deps.json
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\bin\Debug\net10.0\PetGuardian.Domain.dll
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\bin\Debug\net10.0\PetGuardian.Domain.pdb
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\obj\Debug\net10.0\PetGuardian.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\obj\Debug\net10.0\PetGuardian.Domain.AssemblyInfoInputs.cache
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\obj\Debug\net10.0\PetGuardian.Domain.AssemblyInfo.cs
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\obj\Debug\net10.0\PetGuardian.Domain.csproj.CoreCompileInputs.cache
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\obj\Debug\net10.0\PetGuardian.Domain.dll
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\obj\Debug\net10.0\refint\PetGuardian.Domain.dll
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\obj\Debug\net10.0\PetGuardian.Domain.pdb
+C:\Users\masum\petguardian\backend\src\PetGuardian.Domain\obj\Debug\net10.0\ref\PetGuardian.Domain.dll

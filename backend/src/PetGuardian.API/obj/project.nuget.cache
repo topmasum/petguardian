@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "1zfLBI6PJIA=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\masum\\petguardian\\backend\\src\\PetGuardian.API\\PetGuardian.API.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\masum\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.7\\microsoft.aspnetcore.openapi.10.0.7.nupkg.sha512",
+    "C:\\Users\\masum\\.nuget\\packages\\microsoft.openapi\\2.7.5\\microsoft.openapi.2.7.5.nupkg.sha512"
+  ],
+  "logs": []
+}

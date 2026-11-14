@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PetGuardian.API/PetGuardian.API.csproj" />
+    <Project Path="src/PetGuardian.Application/PetGuardian.Application.csproj" />
+    <Project Path="src/PetGuardian.Domain/PetGuardian.Domain.csproj" />
+    <Project Path="src/PetGuardian.Infrastructure/PetGuardian.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PetGuardian.IntegrationTests/PetGuardian.IntegrationTests.csproj" />
+    <Project Path="tests/PetGuardian.UnitTests/PetGuardian.UnitTests.csproj" />
+  </Folder>
+</Solution>
