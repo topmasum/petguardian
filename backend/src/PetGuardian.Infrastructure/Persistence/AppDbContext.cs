@@ -9,17 +9,19 @@ namespace PetGuardian.Infrastructure.Persistence;
 /// </summary>
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    // Each DbSet is a table we can query: db.Pets.Where(...)
     public DbSet<Profile> Profiles => Set<Profile>();
     public DbSet<Pet> Pets => Set<Pet>();
     public DbSet<CaregiverProfile> CaregiverProfiles => Set<CaregiverProfile>();
     public DbSet<CaregiverService> CaregiverServices => Set<CaregiverService>();
     public DbSet<CaregiverAvailability> CaregiverAvailability => Set<CaregiverAvailability>();
     public DbSet<CaregiverTimeOff> CaregiverTimeOff => Set<CaregiverTimeOff>();
+    public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<BookingPet> BookingPets => Set<BookingPet>();
+    public DbSet<BookingStatusHistory> BookingStatusHistory => Set<BookingStatusHistory>();
+    public DbSet<Review> Reviews => Set<Review>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Picks up every IEntityTypeConfiguration<T> in this project.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 
@@ -36,9 +38,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
-    /// <summary>
-    /// Fills CreatedAt / UpdatedAt automatically, so no service ever has to remember.
-    /// </summary>
+    /// <summary>Fills CreatedAt / UpdatedAt automatically.</summary>
     private void ApplyTimestamps()
     {
         var now = DateTimeOffset.UtcNow;
@@ -53,7 +53,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             else if (entry.State == EntityState.Modified)
             {
                 entry.Entity.UpdatedAt = now;
-                // Never allow CreatedAt to be overwritten on update.
                 entry.Property(e => e.CreatedAt).IsModified = false;
             }
         }

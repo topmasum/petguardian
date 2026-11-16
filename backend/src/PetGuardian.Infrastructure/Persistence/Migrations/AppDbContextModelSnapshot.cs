@@ -22,6 +22,200 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Booking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancellation_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<Guid?>("CancelledById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cancelled_by_id");
+
+                    b.Property<Guid>("CaregiverId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("caregiver_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<string>("OwnerNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("owner_notes");
+
+                    b.Property<string>("PriceUnit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("price_unit");
+
+                    b.Property<DateTimeOffset?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("responded_at");
+
+                    b.Property<Guid>("ServiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("service_id");
+
+                    b.Property<string>("ServiceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("service_type");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("unit_price");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bookings");
+
+                    b.HasIndex("CancelledById")
+                        .HasDatabaseName("ix_bookings_cancelled_by_id");
+
+                    b.HasIndex("ServiceId")
+                        .HasDatabaseName("ix_bookings_service_id");
+
+                    b.HasIndex("OwnerId", "StartsAt")
+                        .HasDatabaseName("ix_bookings_owner_id_starts_at");
+
+                    b.HasIndex("CaregiverId", "Status", "StartsAt")
+                        .HasDatabaseName("ix_bookings_caregiver_id_status_starts_at");
+
+                    b.ToTable("bookings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bookings_time_range", "ends_at > starts_at");
+
+                            t.HasCheckConstraint("ck_bookings_total_amount", "total_amount >= 0");
+
+                            t.HasCheckConstraint("ck_bookings_unit_price", "unit_price >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.BookingPet", b =>
+                {
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<Guid>("PetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pet_id");
+
+                    b.HasKey("BookingId", "PetId")
+                        .HasName("pk_booking_pets");
+
+                    b.HasIndex("PetId")
+                        .HasDatabaseName("ix_booking_pets_pet_id");
+
+                    b.ToTable("booking_pets", (string)null);
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.BookingStatusHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<Guid?>("ChangedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("changed_by_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("from_status");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("to_status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_booking_status_history");
+
+                    b.HasIndex("ChangedById")
+                        .HasDatabaseName("ix_booking_status_history_changed_by_id");
+
+                    b.HasIndex("BookingId", "CreatedAt")
+                        .HasDatabaseName("ix_booking_status_history_booking_id_created_at");
+
+                    b.ToTable("booking_status_history", (string)null);
+                });
+
             modelBuilder.Entity("PetGuardian.Domain.Entities.CaregiverAvailability", b =>
                 {
                     b.Property<Guid>("Id")
@@ -424,6 +618,149 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Review", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("HiddenReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("hidden_reason");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_hidden");
+
+                    b.Property<short>("Rating")
+                        .HasColumnType("smallint")
+                        .HasColumnName("rating");
+
+                    b.Property<Guid>("RevieweeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewee_id");
+
+                    b.Property<Guid>("ReviewerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewer_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reviews");
+
+                    b.HasIndex("ReviewerId")
+                        .HasDatabaseName("ix_reviews_reviewer_id");
+
+                    b.HasIndex("BookingId", "ReviewerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_reviews_booking_id_reviewer_id");
+
+                    b.HasIndex("RevieweeId", "CreatedAt")
+                        .HasDatabaseName("ix_reviews_reviewee_id_created_at");
+
+                    b.ToTable("reviews", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reviews_not_self", "reviewer_id <> reviewee_id");
+
+                            t.HasCheckConstraint("ck_reviews_rating", "rating BETWEEN 1 AND 5");
+                        });
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Booking", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("CancelledById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bookings_profiles_cancelled_by_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.CaregiverProfile", "Caregiver")
+                        .WithMany()
+                        .HasForeignKey("CaregiverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_caregiver_profiles_caregiver_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_profiles_owner_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.CaregiverService", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_caregiver_services_service_id");
+
+                    b.Navigation("Caregiver");
+
+                    b.Navigation("Owner");
+
+                    b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.BookingPet", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Booking", "Booking")
+                        .WithMany("BookingPets")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_booking_pets_bookings_booking_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Pet", "Pet")
+                        .WithMany()
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_booking_pets_pets_pet_id");
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Pet");
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.BookingStatusHistory", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Booking", "Booking")
+                        .WithMany("StatusHistory")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_booking_status_history_bookings_booking_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", "ChangedBy")
+                        .WithMany()
+                        .HasForeignKey("ChangedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_booking_status_history_profiles_changed_by_id");
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("ChangedBy");
+                });
+
             modelBuilder.Entity("PetGuardian.Domain.Entities.CaregiverAvailability", b =>
                 {
                     b.HasOne("PetGuardian.Domain.Entities.CaregiverProfile", "Caregiver")
@@ -482,6 +819,45 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_pets_profiles_owner_id");
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Review", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Booking", "Booking")
+                        .WithMany("Reviews")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reviews_bookings_booking_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", "Reviewee")
+                        .WithMany()
+                        .HasForeignKey("RevieweeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reviews_profiles_reviewee_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", "Reviewer")
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reviews_profiles_reviewer_id");
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Reviewee");
+
+                    b.Navigation("Reviewer");
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Booking", b =>
+                {
+                    b.Navigation("BookingPets");
+
+                    b.Navigation("Reviews");
+
+                    b.Navigation("StatusHistory");
                 });
 
             modelBuilder.Entity("PetGuardian.Domain.Entities.CaregiverProfile", b =>
