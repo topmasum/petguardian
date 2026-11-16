@@ -15,10 +15,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<CaregiverService> CaregiverServices => Set<CaregiverService>();
     public DbSet<CaregiverAvailability> CaregiverAvailability => Set<CaregiverAvailability>();
     public DbSet<CaregiverTimeOff> CaregiverTimeOff => Set<CaregiverTimeOff>();
+    public DbSet<CaregiverDocument> CaregiverDocuments => Set<CaregiverDocument>();
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<BookingPet> BookingPets => Set<BookingPet>();
     public DbSet<BookingStatusHistory> BookingStatusHistory => Set<BookingStatusHistory>();
     public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
+    public DbSet<Message> Messages => Set<Message>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<AdminAction> AdminActions => Set<AdminAction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

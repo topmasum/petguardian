@@ -22,6 +22,58 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("PetGuardian.Domain.Entities.AdminAction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("action_type");
+
+                    b.Property<Guid>("AdminId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("admin_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("details");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("target_type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_admin_actions");
+
+                    b.HasIndex("AdminId", "CreatedAt")
+                        .HasDatabaseName("ix_admin_actions_admin_id_created_at");
+
+                    b.HasIndex("TargetType", "TargetId")
+                        .HasDatabaseName("ix_admin_actions_target_type_target_id");
+
+                    b.ToTable("admin_actions", (string)null);
+                });
+
             modelBuilder.Entity("PetGuardian.Domain.Entities.Booking", b =>
                 {
                     b.Property<Guid>("Id")
@@ -261,6 +313,90 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PetGuardian.Domain.Entities.CaregiverDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CaregiverId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("caregiver_id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("document_type");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("file_path");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_size_bytes");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("original_file_name");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("rejection_reason");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid?>("ReviewedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_caregiver_documents");
+
+                    b.HasIndex("CaregiverId")
+                        .HasDatabaseName("ix_caregiver_documents_caregiver_id");
+
+                    b.HasIndex("ReviewedById")
+                        .HasDatabaseName("ix_caregiver_documents_reviewed_by_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_caregiver_documents_status");
+
+                    b.ToTable("caregiver_documents", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_caregiver_documents_file_size", "file_size_bytes > 0");
+                        });
+                });
+
             modelBuilder.Entity("PetGuardian.Domain.Entities.CaregiverProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -441,6 +577,188 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("LastMessageAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_message_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_conversations");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("ix_conversations_booking_id");
+
+                    b.HasIndex("LastMessageAt")
+                        .HasDatabaseName("ix_conversations_last_message_at");
+
+                    b.ToTable("conversations", (string)null);
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.ConversationParticipant", b =>
+                {
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at");
+
+                    b.Property<DateTimeOffset?>("LastReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_read_at");
+
+                    b.HasKey("ConversationId", "ProfileId")
+                        .HasName("pk_conversation_participants");
+
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("ix_conversation_participants_profile_id");
+
+                    b.ToTable("conversation_participants", (string)null);
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Message", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AttachmentContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("attachment_content_type");
+
+                    b.Property<string>("AttachmentPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("attachment_path");
+
+                    b.Property<string>("Body")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("body");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sender_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_messages");
+
+                    b.HasIndex("SenderId")
+                        .HasDatabaseName("ix_messages_sender_id");
+
+                    b.HasIndex("ConversationId", "CreatedAt")
+                        .HasDatabaseName("ix_messages_conversation_id_created_at");
+
+                    b.ToTable("messages", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_messages_has_content", "body IS NOT NULL OR attachment_path IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("body");
+
+                    b.Property<Guid?>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<Guid?>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notifications");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("ix_notifications_booking_id");
+
+                    b.HasIndex("ConversationId")
+                        .HasDatabaseName("ix_notifications_conversation_id");
+
+                    b.HasIndex("RecipientId", "CreatedAt")
+                        .HasDatabaseName("ix_notifications_recipient_id_created_at");
+
+                    b.HasIndex("RecipientId", "ReadAt")
+                        .HasDatabaseName("ix_notifications_recipient_id_read_at");
+
+                    b.ToTable("notifications", (string)null);
+                });
+
             modelBuilder.Entity("PetGuardian.Domain.Entities.Pet", b =>
                 {
                     b.Property<Guid>("Id")
@@ -618,6 +936,101 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("ReportedBookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reported_booking_id");
+
+                    b.Property<Guid?>("ReportedMessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reported_message_id");
+
+                    b.Property<Guid?>("ReportedProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reported_profile_id");
+
+                    b.Property<Guid?>("ReportedReviewId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reported_review_id");
+
+                    b.Property<Guid>("ReporterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("resolution_note");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<Guid?>("ResolvedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resolved_by_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reports");
+
+                    b.HasIndex("ReportedBookingId")
+                        .HasDatabaseName("ix_reports_reported_booking_id");
+
+                    b.HasIndex("ReportedMessageId")
+                        .HasDatabaseName("ix_reports_reported_message_id");
+
+                    b.HasIndex("ReportedProfileId")
+                        .HasDatabaseName("ix_reports_reported_profile_id");
+
+                    b.HasIndex("ReportedReviewId")
+                        .HasDatabaseName("ix_reports_reported_review_id");
+
+                    b.HasIndex("ReporterId")
+                        .HasDatabaseName("ix_reports_reporter_id");
+
+                    b.HasIndex("ResolvedById")
+                        .HasDatabaseName("ix_reports_resolved_by_id");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_reports_status_created_at");
+
+                    b.ToTable("reports", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reports_exactly_one_target", "num_nonnulls(reported_profile_id, reported_review_id, reported_booking_id, reported_message_id) = 1");
+                        });
+                });
+
             modelBuilder.Entity("PetGuardian.Domain.Entities.Review", b =>
                 {
                     b.Property<Guid>("Id")
@@ -682,6 +1095,18 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_reviews_rating", "rating BETWEEN 1 AND 5");
                         });
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.AdminAction", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", "Admin")
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_admin_actions_profiles_admin_id");
+
+                    b.Navigation("Admin");
                 });
 
             modelBuilder.Entity("PetGuardian.Domain.Entities.Booking", b =>
@@ -773,6 +1198,24 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
                     b.Navigation("Caregiver");
                 });
 
+            modelBuilder.Entity("PetGuardian.Domain.Entities.CaregiverDocument", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.CaregiverProfile", "Caregiver")
+                        .WithMany()
+                        .HasForeignKey("CaregiverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_caregiver_documents_caregiver_profiles_caregiver_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_caregiver_documents_profiles_reviewed_by_id");
+
+                    b.Navigation("Caregiver");
+                });
+
             modelBuilder.Entity("PetGuardian.Domain.Entities.CaregiverProfile", b =>
                 {
                     b.HasOne("PetGuardian.Domain.Entities.Profile", "Profile")
@@ -809,6 +1252,83 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
                     b.Navigation("Caregiver");
                 });
 
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Conversation", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_conversations_bookings_booking_id");
+
+                    b.Navigation("Booking");
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.ConversationParticipant", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Conversation", "Conversation")
+                        .WithMany("Participants")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_participants_conversations_conversation_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_participants_profiles_profile_id");
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Message", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_messages_conversations_conversation_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_messages_profiles_sender_id");
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Notification", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_notifications_bookings_booking_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_notifications_conversations_conversation_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", "Recipient")
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_profiles_recipient_id");
+
+                    b.Navigation("Recipient");
+                });
+
             modelBuilder.Entity("PetGuardian.Domain.Entities.Pet", b =>
                 {
                     b.HasOne("PetGuardian.Domain.Entities.Profile", "Owner")
@@ -819,6 +1339,48 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_pets_profiles_owner_id");
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Report", b =>
+                {
+                    b.HasOne("PetGuardian.Domain.Entities.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedBookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_reports_bookings_reported_booking_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Message", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedMessageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_reports_messages_reported_message_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_reports_profiles_reported_profile_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Review", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_reports_reviews_reported_review_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reports_profiles_reporter_id");
+
+                    b.HasOne("PetGuardian.Domain.Entities.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_reports_profiles_resolved_by_id");
+
+                    b.Navigation("Reporter");
                 });
 
             modelBuilder.Entity("PetGuardian.Domain.Entities.Review", b =>
@@ -867,6 +1429,13 @@ namespace PetGuardian.Infrastructure.Persistence.Migrations
                     b.Navigation("Services");
 
                     b.Navigation("TimeOff");
+                });
+
+            modelBuilder.Entity("PetGuardian.Domain.Entities.Conversation", b =>
+                {
+                    b.Navigation("Messages");
+
+                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("PetGuardian.Domain.Entities.Profile", b =>
