@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PetGuardian.Application.Interfaces;
 using PetGuardian.Domain.Common;
 using PetGuardian.Domain.Entities;
 
@@ -7,7 +8,7 @@ namespace PetGuardian.Infrastructure.Persistence;
 /// <summary>
 /// EF Core's gateway to the PostgreSQL database.
 /// </summary>
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDbContext
 {
     public DbSet<Profile> Profiles => Set<Profile>();
     public DbSet<Pet> Pets => Set<Pet>();
