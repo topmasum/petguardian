@@ -1,22 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PetGuardian.Application.Interfaces;
+using PetGuardian.Infrastructure.Authentication;
 using PetGuardian.Infrastructure.Persistence;
 
 namespace PetGuardian.Infrastructure;
 
-/// <summary>
-/// Registers everything the Infrastructure layer provides.
-/// Program.cs only needs: builder.Services.AddInfrastructure();
-/// </summary>
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
         services.AddDbContext<AppDbContext>((serviceProvider, options) =>
         {
-            // Read the connection string when the DbContext is first needed,
-            // so tests can start the app without real credentials.
             var configuration = serviceProvider.GetRequiredService<IConfiguration>();
             var connectionString = configuration.GetConnectionString("Database")
                 ?? throw new InvalidOperationException(
@@ -26,6 +22,12 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString)
                    .UseSnakeCaseNamingConvention();
         });
+
+        // Application services talk to the database through this interface.
+        services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+
+        services.AddMemoryCache();
+        services.AddScoped<IUserAccessProvider, UserAccessProvider>();
 
         return services;
     }
