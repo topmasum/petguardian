@@ -1,6 +1,6 @@
 ﻿# PetGuardian API Contract
 
-**Version:** 0.1 (Phase 2: authentication & profiles)
+**Version:** 0.2 (Phase 3: pets)
 **Last updated:** 2026-11-18
 **Maintained by:** backend. Every endpoint or DTO change MUST update this file in the same pull request.
 
@@ -197,6 +197,51 @@ Public. Returns `Healthy`. Used by hosting providers.
 
 ---
 
+### 5.5 Pets (owners only)
+
+All pet endpoints require role **Owner**. Caregivers/admins get **403**.
+A pet that doesn't exist **or belongs to someone else** returns **404**.
+
+| Method | URL | Body | Success |
+|---|---|---|---|
+| GET | `/pets` | - | 200, `PetDto[]` sorted by name |
+| GET | `/pets/{id}` | - | 200, `PetDto` |
+| POST | `/pets` | `PetRequest` | 201, `PetDto` (+ `Location` header) |
+| PUT | `/pets/{id}` | `PetRequest` (full replacement) | 200, `PetDto` |
+| DELETE | `/pets/{id}` | - | 204 (soft delete) |
+
+**PetRequest**
+
+~~~json
+{
+  "name": "Bruno",
+  "species": "Dog",
+  "breed": "Labrador Retriever",
+  "sex": "Male",
+  "dateOfBirth": "2021-05-10",
+  "weightKg": 28.5,
+  "isVaccinated": true,
+  "medicalNotes": null,
+  "behaviorNotes": "Pulls on the leash."
+}
+~~~
+
+| Field | Rules |
+|---|---|
+| `name` | required, max 50 |
+| `species` | required, `PetSpecies` |
+| `sex` | `PetSex`, default `Unknown` |
+| `breed` | optional, max 100 |
+| `dateOfBirth` | optional, `YYYY-MM-DD`, not in the future |
+| `weightKg` | optional, > 0 and <= 200 |
+| `isVaccinated` | boolean |
+| `medicalNotes`, `behaviorNotes` | optional, max 2000 each |
+
+**PetDto** = all PetRequest fields + `id`, `createdAt`, `updatedAt`.
+
+**Errors:** 400 validation · 404 not found / not yours · 409 delete blocked (pet in a Pending/Accepted/InProgress booking) · 422 more than 20 pets
+---
+
 ## 6. Coming next
 
 Pets, caregivers (search, services, availability), bookings, reviews, messaging (sent via the API, live updates via Supabase Realtime), notifications and admin endpoints will be added here as they are built.
@@ -206,3 +251,5 @@ Pets, caregivers (search, services, availability), bookings, reviews, messaging 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-18 | Initial contract: authentication flow, errors, enums, profile endpoints |
+| 0.2 | 2026-11-18 | Added pet endpoints (5.5) |
+
