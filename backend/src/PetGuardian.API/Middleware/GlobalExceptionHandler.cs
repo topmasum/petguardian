@@ -1,3 +1,5 @@
+using System.Text.Json;
+using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using PetGuardian.Application.Common.Exceptions;
@@ -17,36 +19,54 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var (status, title) = exception switch
+        var problem = exception switch
         {
-            AppException appEx => (appEx.StatusCode, appEx.Title),
-            _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
+            // 400: input broke validation rules; list every error per field.
+            ValidationException validation => new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Validation failed",
+                Extensions =
+                {
+                    ["errors"] = validation.Errors
+                        .GroupBy(e => JsonNamingPolicy.CamelCase.ConvertName(e.PropertyName))
+                        .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).Distinct().ToArray())
+                }
+            },
+
+            // 403/404/409/422: our own expected business errors.
+            AppException appEx => new ProblemDetails
+            {
+                Status = appEx.StatusCode,
+                Title = appEx.Title,
+                Detail = appEx.Message
+            },
+
+            // 500: anything unexpected. Never leak internal details.
+            _ => new ProblemDetails
+            {
+                Status = StatusCodes.Status500InternalServerError,
+                Title = "An unexpected error occurred."
+            }
         };
 
-        if (status >= 500)
+        if (problem.Status >= 500)
         {
             logger.LogError(exception, "Unhandled exception on {Method} {Path}",
                 httpContext.Request.Method, httpContext.Request.Path);
         }
         else
         {
-            logger.LogWarning("Request failed with {StatusCode}: {Message}",
-                status, exception.Message);
+            logger.LogWarning("Request failed with {StatusCode}: {Title}", problem.Status, problem.Title);
         }
 
-        httpContext.Response.StatusCode = status;
+        httpContext.Response.StatusCode = problem.Status!.Value;
 
         return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = status,
-                Title = title,
-                // Only show our own messages; never leak internal error text for 500s.
-                Detail = exception is AppException ? exception.Message : null
-            }
+            ProblemDetails = problem
         });
     }
 }

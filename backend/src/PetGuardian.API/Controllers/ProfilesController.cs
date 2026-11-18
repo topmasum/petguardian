@@ -20,4 +20,25 @@ public sealed class ProfilesController(IProfileService profileService) : Control
     {
         return Ok(await profileService.GetMyProfileAsync(cancellationToken));
     }
+
+    /// <summary>Choose Owner or Caregiver and fill in contact details. Allowed once.</summary>
+    [HttpPost("me/onboarding")]
+    [ProducesResponseType<ProfileDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<ProfileDto>> CompleteOnboarding(
+        OnboardingRequest request, CancellationToken cancellationToken)
+    {
+        return Ok(await profileService.CompleteOnboardingAsync(request, cancellationToken));
+    }
+
+    /// <summary>Update name, phone, city and area of the logged-in user.</summary>
+    [HttpPut("me")]
+    [ProducesResponseType<ProfileDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ProfileDto>> UpdateMe(
+        UpdateProfileRequest request, CancellationToken cancellationToken)
+    {
+        return Ok(await profileService.UpdateMyProfileAsync(request, cancellationToken));
+    }
 }
