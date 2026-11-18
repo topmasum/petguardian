@@ -10,13 +10,9 @@ using PetGuardian.Application.Interfaces;
 
 namespace PetGuardian.IntegrationTests.Infrastructure;
 
-/// <summary>
-/// Starts the REAL API in memory, swapping only the outer edges:
-/// signing key (test key instead of Supabase JWKS) and role lookup (fake list instead of DB).
-/// </summary>
+/// <summary>Starts the REAL API in memory, swapping only the outer edges.</summary>
 public sealed class PetGuardianApiFactory : WebApplicationFactory<Program>
 {
-    /// <summary>The issuer the API expects, read from the API's own configuration.</summary>
     public string Issuer => Services.GetRequiredService<IConfiguration>()
         .GetSection(SupabaseAuthOptions.SectionName)
         .Get<SupabaseAuthOptions>()!.Issuer;
@@ -25,7 +21,6 @@ public sealed class PetGuardianApiFactory : WebApplicationFactory<Program>
     {
         builder.ConfigureTestServices(services =>
         {
-            // Trust the test key instead of downloading Supabase's JWKS.
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
                 options.ConfigurationManager = null;
@@ -37,6 +32,9 @@ public sealed class PetGuardianApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IProfileService>();
             services.AddScoped<IProfileService, FakeProfileService>();
+
+            services.RemoveAll<IPetService>();
+            services.AddScoped<IPetService, FakePetService>();
         });
     }
 }
