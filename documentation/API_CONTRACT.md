@@ -1,1 +1,208 @@
-"# API Contract" 
+﻿# PetGuardian API Contract
+
+**Version:** 0.1 (Phase 2: authentication & profiles)
+**Last updated:** 2026-11-18
+**Maintained by:** backend. Every endpoint or DTO change MUST update this file in the same pull request.
+
+---
+
+## 1. Basics
+
+| Item | Value |
+|---|---|
+| Base URL (development) | `http://localhost:5153/api/v1` |
+| Base URL (production) | to be decided at deployment |
+| Format | JSON, **camelCase** property names |
+| IDs | UUID strings, e.g. `"66e2449d-e984-46b2-b197-b02a49541a40"` |
+| Dates/times | ISO-8601 in **UTC**, e.g. `"2026-11-18T16:54:30.779+00:00"`. Display in `Asia/Dhaka` |
+| Enums | sent and received as **strings**, e.g. `"Owner"` |
+| Money | numbers in **BDT** |
+| CORS | in development the frontend must run on **`http://localhost:3000`** |
+
+---
+
+## 2. Authentication
+
+The backend never sees passwords. Login and signup happen in the frontend with **Supabase Auth** (`@supabase/supabase-js` / `@supabase/ssr`).
+
+### Flow
+
+1. **Sign up:** `supabase.auth.signUp({ email, password, options: { data: { full_name } } })`
+   - A database trigger creates the user's profile automatically (role empty).
+2. **Log in:** `supabase.auth.signInWithPassword({ email, password })`
+3. **Call the API** with the current access token on **every** request:
+
+~~~
+Authorization: Bearer <session.access_token>
+~~~
+
+   Tokens expire after about 1 hour; supabase-js refreshes them. Always read the **current** session right before calling the API.
+4. **Right after login**, call `GET /profiles/me`:
+   - `isOnboarded: false` -> show the onboarding screen -> `POST /profiles/me/onboarding`
+   - `isOnboarded: true` -> go to the dashboard for `role`
+
+### Roles
+
+- `role` comes **only** from `GET /profiles/me`. Do **not** read roles from the JWT: its `role` claim is always `"authenticated"`.
+- Hiding buttons by role in the UI is fine, but the backend enforces every rule anyway.
+
+---
+
+## 3. Errors
+
+All errors use the same **ProblemDetails** shape:
+
+~~~json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Onboarding has already been completed.",
+  "traceId": "0HNQ5IHCHIBT4:00000003"
+}
+~~~
+
+| Status | Meaning | Suggested frontend behaviour |
+|---|---|---|
+| 400 | Validation failed: see `errors` | show each message under its form field |
+| 401 | Missing, invalid or expired token | refresh the session, or send to login |
+| 403 | Logged in but not allowed (e.g. **account suspended**) | show "not allowed" / "account suspended" |
+| 404 | Resource not found | "not found" message |
+| 409 | Conflicts with current state (e.g. already onboarded, time slot taken) | show `detail` |
+| 422 | Business rule broken | show `detail` |
+| 500 | Unexpected server error | generic message; include `traceId` in bug reports |
+
+### Validation errors (400)
+
+`errors` maps **camelCase field names** to lists of messages:
+
+~~~json
+{
+  "title": "Validation failed",
+  "status": 400,
+  "errors": {
+    "fullName": ["Full name is required."],
+    "phoneNumber": ["Phone number must contain 7 to 15 digits, optionally starting with +."]
+  },
+  "traceId": "..."
+}
+~~~
+
+---
+
+## 4. Enums
+
+| Enum | Values |
+|---|---|
+| UserRole | `Owner`, `Caregiver`, `Admin` |
+| BookingStatus | `Pending`, `Accepted`, `Rejected`, `InProgress`, `Completed`, `Cancelled`, `Expired` |
+| VerificationStatus | `NotSubmitted`, `Pending`, `Approved`, `Rejected` |
+| ServiceType | `Boarding`, `HouseSitting`, `DropInVisit`, `DayCare`, `DogWalking`, `Grooming`, `Training` |
+| PriceUnit | `PerHour`, `PerVisit`, `PerDay`, `PerNight` |
+| PetSpecies | `Dog`, `Cat`, `Bird`, `Rabbit`, `Fish`, `Other` |
+| PetSex | `Unknown`, `Male`, `Female` |
+| DocumentType | `NationalId`, `Certificate`, `Other` |
+| NotificationType | `BookingRequested`, `BookingAccepted`, `BookingRejected`, `BookingCancelled`, `BookingStarted`, `BookingCompleted`, `BookingExpired`, `NewMessage`, `NewReview`, `VerificationApproved`, `VerificationRejected`, `AccountSuspended` |
+
+---
+
+## 5. Endpoints
+
+### 5.1 `GET /profiles/me`
+
+Returns the logged-in user's own profile.
+
+- **Auth:** logged in, account active (any role, or none yet)
+- **Response 200:** `ProfileDto`
+
+~~~json
+{
+  "id": "66e2449d-e984-46b2-b197-b02a49541a40",
+  "email": "owner.rahim@example.com",
+  "fullName": "Rahim Ahmed",
+  "role": "Owner",
+  "isOnboarded": true,
+  "phoneNumber": "+8801700000001",
+  "city": "Dhaka",
+  "area": "Badda",
+  "isActive": true,
+  "averageRating": 5.00,
+  "reviewCount": 1,
+  "createdAt": "2026-11-17T05:49:25.994816+00:00"
+}
+~~~
+
+- `role` is `null` and `isOnboarded` is `false` until onboarding is done.
+- **Errors:** 401, 403 (suspended / no profile), 404
+
+### 5.2 `POST /profiles/me/onboarding`
+
+Chooses the user's role and fills in contact details. **Allowed only once.**
+
+- **Auth:** logged in, account active, not yet onboarded
+- **Request:**
+
+~~~json
+{
+  "role": "Caregiver",
+  "fullName": "Karim Hossain",
+  "phoneNumber": "+8801711111111",
+  "city": "Dhaka",
+  "area": "Dhanmondi"
+}
+~~~
+
+| Field | Rules |
+|---|---|
+| `role` | required; `Owner` or `Caregiver` only (`Admin` is rejected) |
+| `fullName` | required; 1-100 characters |
+| `phoneNumber` | optional; 7-15 digits, optional leading `+` |
+| `city` | max 100; **required when role is `Caregiver`** |
+| `area` | optional; max 100 |
+
+- **Response 200:** the updated `ProfileDto` (`isOnboarded: true`)
+- Choosing `Caregiver` also creates an empty caregiver profile with `verificationStatus: NotSubmitted`.
+- **Errors:** 400 (validation), 401, 403, 409 (already onboarded)
+
+### 5.3 `PUT /profiles/me`
+
+Updates the logged-in user's editable details.
+
+- **Auth:** logged in, account active
+- **This is a full replacement.** Send **all** fields; a field you leave out becomes `null`. Pre-fill the form with the current values from `GET /profiles/me`.
+- `email` and `role` **cannot** be changed here.
+
+~~~json
+{
+  "fullName": "Karim Hossain",
+  "phoneNumber": "+8801711111111",
+  "city": "Dhaka",
+  "area": "Mirpur"
+}
+~~~
+
+| Field | Rules |
+|---|---|
+| `fullName` | required; 1-100 characters |
+| `phoneNumber` | optional; 7-15 digits, optional leading `+` |
+| `city` | optional; max 100 |
+| `area` | optional; max 100 |
+
+- **Response 200:** the updated `ProfileDto`
+- **Errors:** 400, 401, 403
+
+### 5.4 `GET /health` (no `/api/v1` prefix)
+
+Public. Returns `Healthy`. Used by hosting providers.
+
+---
+
+## 6. Coming next
+
+Pets, caregivers (search, services, availability), bookings, reviews, messaging (sent via the API, live updates via Supabase Realtime), notifications and admin endpoints will be added here as they are built.
+
+## 7. Change log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-11-18 | Initial contract: authentication flow, errors, enums, profile endpoints |
