@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using PetGuardian.API.BackgroundJobs;
 using PetGuardian.API.Configuration;
 using PetGuardian.API.Middleware;
 using PetGuardian.Application;
@@ -38,6 +39,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 builder.Services.AddPetGuardianAuth(builder.Configuration);
+builder.Services.AddHostedService<BookingExpiryJob>();
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>("database", tags: ["ready"]);
@@ -74,3 +76,4 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 app.Run();
 
 public partial class Program { }
+

@@ -1,6 +1,6 @@
 ﻿# PetGuardian API Contract
 
-**Version:** 0.3 (Phase 4: caregivers)
+**Version:** 0.4 (Phase 5: bookings)
 **Last updated:** 2026-11-18
 **Maintained by:** backend. Every endpoint or DTO change MUST update this file in the same pull request.
 
@@ -306,6 +306,58 @@ Rules: max 28 slots, end after start, no overlapping slots on the same day.
 **Submit verification:** needs a bio, at least one active service and at least one slot (**422** otherwise). **409** if already `Pending` or `Approved`.
 ---
 
+### 5.7 Bookings
+
+| Method | URL | Who | Success |
+|---|---|---|---|
+| POST | `/bookings` | Owner | 201, `BookingDetailDto` |
+| GET | `/bookings?status=&page=&pageSize=` | Owner / Caregiver | 200, `PagedResult<BookingSummaryDto>` (my bookings, newest first) |
+| GET | `/bookings/{id}` | that booking's owner or caregiver | 200, `BookingDetailDto` |
+| POST | `/bookings/{id}/accept` | Caregiver | 200 (Pending -> Accepted) |
+| POST | `/bookings/{id}/reject` | Caregiver | 200 (Pending -> Rejected), optional body `{ "reason": "..." }` |
+| POST | `/bookings/{id}/start` | Caregiver | 200 (Accepted -> InProgress), from 30 min before start until the end |
+| POST | `/bookings/{id}/complete` | Caregiver | 200 (InProgress -> Completed) |
+| POST | `/bookings/{id}/cancel` | Owner (Pending/Accepted) or Caregiver (Accepted) | 200, optional body `{ "reason": "..." }`, only before the start time |
+
+**Status flow:** `Pending` -> `Accepted` -> `InProgress` -> `Completed`. `Pending` can also become `Rejected`, `Cancelled` or `Expired` (automatic when the start time passes without an answer). `Accepted` can become `Cancelled`.
+
+**Create request**
+
+~~~json
+{
+  "caregiverId": "bde07c55-...",
+  "serviceId": "b4766a20-...",
+  "startsAt": "2026-12-06T10:00:00+06:00",
+  "endsAt": "2026-12-06T12:00:00+06:00",
+  "petIds": ["4e6f0f59-..."],
+  "notes": "Bruno pulls on the leash."
+}
+~~~
+
+| Field | Rules |
+|---|---|
+| `startsAt` | at least 30 minutes from now, at most 180 days ahead. Send with an offset (`+06:00`); responses are in UTC |
+| `endsAt` | after `startsAt`; duration 15 minutes to 30 days |
+| `petIds` | 1-5 of **my** pets, no duplicates |
+| `notes` | optional, max 1000 |
+
+**The server calculates the price** (`unitPrice`, `priceUnit`, `totalAmount`) from the service: PerHour = hours rounded up, PerVisit = 1, PerDay/PerNight = 24-hour periods rounded up.
+
+**BookingDetailDto** fields: `id, status, serviceType, unitPrice, priceUnit, totalAmount, startsAt, endsAt, ownerId, ownerName, caregiverId, caregiverName, ownerNotes, cancellationReason, respondedAt, startedAt, completedAt, cancelledAt, pets[{id,name,species}], history[{fromStatus,toStatus,changedById,reason,at}], createdAt`.
+
+**BookingSummaryDto** fields: `id, status, serviceType, startsAt, endsAt, totalAmount, ownerId, ownerName, caregiverId, caregiverName, petNames[], createdAt`.
+
+**Errors**
+
+| Status | When |
+|---|---|
+| 400 | validation (times, pets, notes, reason over 500 characters) |
+| 403 | wrong role, or not allowed for this booking (e.g. owner tries to accept) |
+| 404 | booking / caregiver / service not found, or not yours |
+| 409 | **time slot already booked**, invalid status change, or someone else changed the booking at the same moment |
+| 422 | outside the caregiver's working hours, during their time off, pets not found, or the start time has passed |
+---
+
 ## 6. Coming next
 
 Pets, caregivers (search, services, availability), bookings, reviews, messaging (sent via the API, live updates via Supabase Realtime), notifications and admin endpoints will be added here as they are built.
@@ -317,4 +369,5 @@ Pets, caregivers (search, services, availability), bookings, reviews, messaging 
 | 0.1 | 2026-11-18 | Initial contract: authentication flow, errors, enums, profile endpoints |
 | 0.2 | 2026-11-18 | Added pet endpoints (5.5) |
 | 0.3 | 2026-11-18 | Added caregiver search, profiles, services, availability (5.6) |
+| 0.4 | 2026-11-19 | Added bookings (5.7) |
 
