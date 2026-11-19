@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using PetGuardian.Application.Common.Exceptions;
 using PetGuardian.Application.Interfaces;
 using PetGuardian.Domain.Common;
 using PetGuardian.Domain.Entities;
@@ -36,15 +38,39 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         ApplyTimestamps();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        try
+        {
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+        catch (Exception ex) when (Translate(ex) is { } friendly)
+        {
+            throw friendly;
+        }
     }
 
-    public override Task<int> SaveChangesAsync(
+    public override async Task<int> SaveChangesAsync(
         bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         ApplyTimestamps();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (Exception ex) when (Translate(ex) is { } friendly)
+        {
+            throw friendly;
+        }
     }
+
+    /// <summary>Known database errors become clear 409 responses instead of 500s.</summary>
+    private static ConflictException? Translate(Exception ex) => ex switch
+    {
+        DbUpdateConcurrencyException =>
+            new ConflictException("This item was changed by someone else. Please reload and try again."),
+        DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation, ConstraintName: "ex_bookings_no_overlap" } } =>
+            new ConflictException("That time slot is already booked. Please choose another time."),
+        _ => null
+    };
 
     /// <summary>Fills CreatedAt / UpdatedAt automatically.</summary>
     private void ApplyTimestamps()

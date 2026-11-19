@@ -19,6 +19,9 @@ public sealed class PetGuardianApiFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // No background database work during tests.
+        builder.UseSetting("Bookings:ExpiryJobEnabled", "false");
+
         builder.ConfigureTestServices(services =>
         {
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
@@ -38,6 +41,9 @@ public sealed class PetGuardianApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<ICaregiverProfileService>();
             services.AddScoped<ICaregiverProfileService, FakeCaregiverProfileService>();
+
+            services.RemoveAll<IBookingService>();
+            services.AddScoped<IBookingService, FakeBookingService>();
         });
     }
 }
