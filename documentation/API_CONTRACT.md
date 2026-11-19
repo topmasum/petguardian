@@ -1,6 +1,6 @@
 ﻿# PetGuardian API Contract
 
-**Version:** 0.2 (Phase 3: pets)
+**Version:** 0.3 (Phase 4: caregivers)
 **Last updated:** 2026-11-18
 **Maintained by:** backend. Every endpoint or DTO change MUST update this file in the same pull request.
 
@@ -242,6 +242,70 @@ A pet that doesn't exist **or belongs to someone else** returns **404**.
 **Errors:** 400 validation · 404 not found / not yours · 409 delete blocked (pet in a Pending/Accepted/InProgress booking) · 422 more than 20 pets
 ---
 
+### 5.6 Caregivers
+
+**Search and public profiles:** any **onboarded** user. Only **Approved**, active caregivers are visible; anyone else returns **404**.
+
+| Method | URL | Who | Success |
+|---|---|---|---|
+| GET | `/caregivers?service=&city=&area=&minPrice=&maxPrice=&minRating=&sort=&page=&pageSize=` | onboarded | 200, `PagedResult<CaregiverSummaryDto>` |
+| GET | `/caregivers/{id}` | onboarded | 200, `CaregiverDetailDto` |
+| GET | `/caregivers/me` | Caregiver | 200, `CaregiverDetailDto` (any status) |
+| PUT | `/caregivers/me` | Caregiver | 200, body `{ bio, yearsOfExperience, city, area }` |
+| PUT | `/caregivers/me/services` | Caregiver | 200, the COMPLETE list (unlisted ones are deactivated) |
+| PUT | `/caregivers/me/availability` | Caregiver | 200, the COMPLETE weekly schedule (replaces the old one) |
+| POST | `/caregivers/me/submit-verification` | Caregiver | 200, status becomes `Pending` |
+
+**Search parameters** (all optional): `service` (ServiceType), `city` (exact, case-insensitive), `area` (contains), `minPrice`/`maxPrice` (BDT), `minRating` (0-5), `sort` = `rating` (default) / `price` / `experience`, `page` (default 1), `pageSize` (1-50, default 20).
+
+**PagedResult**
+
+~~~json
+{
+  "items": [
+    {
+      "id": "...", "fullName": "Karim Hossain", "city": "Dhaka", "area": "Dhanmondi",
+      "yearsOfExperience": 4, "averageRating": 5.00, "reviewCount": 1,
+      "lowestPrice": 300.00, "services": ["DogWalking", "Boarding", "DropInVisit"]
+    }
+  ],
+  "page": 1, "pageSize": 20, "totalCount": 1, "totalPages": 1
+}
+~~~
+
+`lowestPrice` is the cheapest active service (or the cheapest of the `service` you filtered by).
+
+**CaregiverDetailDto**
+
+~~~json
+{
+  "id": "...", "fullName": "Karim Hossain", "bio": "...", "yearsOfExperience": 4,
+  "city": "Dhaka", "area": "Dhanmondi", "timeZone": "Asia/Dhaka",
+  "verificationStatus": "Approved", "averageRating": 5.00, "reviewCount": 1,
+  "services": [ { "id": "...", "serviceType": "DogWalking", "price": 300.00, "priceUnit": "PerHour", "description": "..." } ],
+  "availability": [ { "dayOfWeek": "Monday", "startTime": "09:00:00", "endTime": "18:00:00" } ]
+}
+~~~
+
+**Set services body**
+
+~~~json
+{ "services": [ { "serviceType": "DogWalking", "price": 300, "priceUnit": "PerHour", "description": "Around the lake" } ] }
+~~~
+
+Rules: max 7, each type once, price > 0 and <= 100000, description max 1000.
+
+**Set availability body** (times are in the caregiver's own time zone, `HH:mm:ss`)
+
+~~~json
+{ "slots": [ { "dayOfWeek": "Monday", "startTime": "09:00:00", "endTime": "13:00:00" } ] }
+~~~
+
+Rules: max 28 slots, end after start, no overlapping slots on the same day.
+
+**Submit verification:** needs a bio, at least one active service and at least one slot (**422** otherwise). **409** if already `Pending` or `Approved`.
+---
+
 ## 6. Coming next
 
 Pets, caregivers (search, services, availability), bookings, reviews, messaging (sent via the API, live updates via Supabase Realtime), notifications and admin endpoints will be added here as they are built.
@@ -252,4 +316,5 @@ Pets, caregivers (search, services, availability), bookings, reviews, messaging 
 |---|---|---|
 | 0.1 | 2026-11-18 | Initial contract: authentication flow, errors, enums, profile endpoints |
 | 0.2 | 2026-11-18 | Added pet endpoints (5.5) |
+| 0.3 | 2026-11-18 | Added caregiver search, profiles, services, availability (5.6) |
 
