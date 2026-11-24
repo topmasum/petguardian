@@ -69,6 +69,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             new ConflictException("This item was changed by someone else. Please reload and try again."),
         DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation, ConstraintName: "ex_bookings_no_overlap" } } =>
             new ConflictException("That time slot is already booked. Please choose another time."),
+        DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "ix_reviews_booking_id_reviewer_id" } } =>
+            new ConflictException("You have already reviewed this booking."),
         _ => null
     };
 

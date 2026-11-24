@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<IPetService, PetService>();
         services.AddScoped<ICaregiverProfileService, CaregiverProfileService>();
         services.AddScoped<IBookingService, BookingService>();
+        services.AddScoped<IReviewService, ReviewService>();
         return services;
     }
 }

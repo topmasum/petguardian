@@ -1,7 +1,7 @@
 ﻿# PetGuardian API Contract
 
-**Version:** 0.4 (Phase 5: bookings)
-**Last updated:** 2026-11-18
+**Version:** 0.5 (Phase 6: reviews)
+**Last updated:** 2026-11-19
 **Maintained by:** backend. Every endpoint or DTO change MUST update this file in the same pull request.
 
 ---
@@ -358,6 +358,42 @@ Rules: max 28 slots, end after start, no overlapping slots on the same day.
 | 422 | outside the caregiver's working hours, during their time off, pets not found, or the start time has passed |
 ---
 
+### 5.8 Reviews
+
+Two-way: after a **Completed** booking the owner can rate the caregiver and the caregiver can rate the owner, once each.
+
+| Method | URL | Who | Success |
+|---|---|---|---|
+| POST | `/bookings/{bookingId}/reviews` | that booking's owner or caregiver | 201, `ReviewDto` |
+| GET | `/bookings/{bookingId}/reviews` | that booking's owner or caregiver | 200, `ReviewDto[]` (0-2 items, oldest first) |
+| GET | `/profiles/{userId}/reviews?page=&pageSize=` | any onboarded user | 200, `PagedResult<ReviewDto>` (reviews the user **received**, newest first) |
+
+**Create request**
+
+~~~json
+{ "rating": 5, "comment": "Very caring with Bruno." }
+~~~
+
+| Field | Rules |
+|---|---|
+| `rating` | integer 1-5 |
+| `comment` | optional, max 1000 |
+
+**ReviewDto** fields: `id, bookingId, reviewerId, reviewerName, reviewerRole, revieweeId, revieweeName, rating, comment, createdAt`.
+
+After each review the reviewee's `averageRating` (2 decimals) and `reviewCount` are recalculated from their visible reviews, so caregiver search and profiles show the new values straight away. The reviewee gets a `NewReview` notification. Reviews hidden by an admin are not shown (except to their author) and don't count.
+
+**Errors**
+
+| Status | When |
+|---|---|
+| 400 | rating not 1-5, comment too long, bad paging values |
+| 404 | booking not found or not yours; user not found |
+| 409 | you already reviewed this booking |
+| 422 | booking is not Completed, or more than 30 days have passed since completion |
+
+---
+
 ## 6. Coming next
 
 Pets, caregivers (search, services, availability), bookings, reviews, messaging (sent via the API, live updates via Supabase Realtime), notifications and admin endpoints will be added here as they are built.
@@ -370,4 +406,4 @@ Pets, caregivers (search, services, availability), bookings, reviews, messaging 
 | 0.2 | 2026-11-18 | Added pet endpoints (5.5) |
 | 0.3 | 2026-11-18 | Added caregiver search, profiles, services, availability (5.6) |
 | 0.4 | 2026-11-19 | Added bookings (5.7) |
-
+| 0.5 | 2026-11-19 | Added reviews (5.8) |
