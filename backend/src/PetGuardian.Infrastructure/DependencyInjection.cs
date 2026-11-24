@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PetGuardian.Application.Interfaces;
 using PetGuardian.Infrastructure.Authentication;
 using PetGuardian.Infrastructure.Persistence;
+using PetGuardian.Infrastructure.Storage;
 
 namespace PetGuardian.Infrastructure;
 
@@ -28,6 +29,9 @@ public static class DependencyInjection
 
         services.AddMemoryCache();
         services.AddScoped<IUserAccessProvider, UserAccessProvider>();
+
+        // Supabase Storage over HTTP (typed HttpClient, pooled connections).
+        services.AddHttpClient<IFileStorage, SupabaseFileStorage>(c => c.Timeout = TimeSpan.FromSeconds(30));
 
         return services;
     }

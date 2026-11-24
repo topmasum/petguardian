@@ -59,6 +59,9 @@ public sealed class PetGuardianApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IReportService>();
             services.AddScoped<IReportService, FakeReportService>();
+
+            services.RemoveAll<IMediaService>();
+            services.AddScoped<IMediaService, FakeMediaService>();
         });
     }
 }

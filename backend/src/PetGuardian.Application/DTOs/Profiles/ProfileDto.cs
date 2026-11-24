@@ -15,4 +15,5 @@ public sealed record ProfileDto(
     bool IsActive,
     decimal AverageRating,
     int ReviewCount,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string? AvatarPath);

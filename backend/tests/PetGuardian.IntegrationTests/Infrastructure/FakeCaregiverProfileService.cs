@@ -9,7 +9,7 @@ public sealed class FakeCaregiverProfileService(ICurrentUser currentUser) : ICar
 {
     private CaregiverDetailDto Detail() => new(
         currentUser.UserId, "Test Caregiver", "", 0, "Dhaka", null, "Asia/Dhaka",
-        VerificationStatus.NotSubmitted, 0m, 0, [], []);
+        VerificationStatus.NotSubmitted, 0m, 0, [], [], null);
 
     public Task<PagedResult<CaregiverSummaryDto>> SearchAsync(CaregiverSearchQuery q, CancellationToken ct) =>
         Task.FromResult(new PagedResult<CaregiverSummaryDto>([], q.Page, q.PageSize, 0));

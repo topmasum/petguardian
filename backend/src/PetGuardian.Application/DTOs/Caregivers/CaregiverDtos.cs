@@ -26,7 +26,8 @@ public sealed record CaregiverSummaryDto(
     decimal AverageRating,
     int ReviewCount,
     decimal? LowestPrice,
-    IReadOnlyList<ServiceType> Services);
+    IReadOnlyList<ServiceType> Services,
+    string? AvatarPath);
 
 public sealed record CaregiverServiceDto(
     Guid Id, ServiceType ServiceType, decimal Price, PriceUnit PriceUnit, string? Description);
@@ -45,7 +46,8 @@ public sealed record CaregiverDetailDto(
     decimal AverageRating,
     int ReviewCount,
     IReadOnlyList<CaregiverServiceDto> Services,
-    IReadOnlyList<AvailabilitySlotDto> Availability);
+    IReadOnlyList<AvailabilitySlotDto> Availability,
+    string? AvatarPath);
 
 public sealed record UpdateCaregiverProfileRequest(string Bio, int YearsOfExperience, string City, string? Area);
 
