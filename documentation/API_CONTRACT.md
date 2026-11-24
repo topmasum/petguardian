@@ -1,6 +1,6 @@
 ﻿# PetGuardian API Contract
 
-**Version:** 0.7 (Phase 8: admin and reports)
+**Version:** 0.8 (Phase 9: files and images)
 **Last updated:** 2026-11-24
 **Maintained by:** backend. Every endpoint or DTO change MUST update this file in the same pull request.
 
@@ -513,6 +513,48 @@ Admin `pageSize` is 1-100 (default 20).
 
 ---
 
+### 5.13 Files and images
+
+Files are uploaded **to this API** as `multipart/form-data` with the field name `file`. The API checks the **real file type from its bytes** (renaming `virus.exe` to `cat.jpg` doesn't work), checks the size, and stores the file in Supabase Storage. The frontend never uploads to Supabase directly.
+
+| Method | URL | Who | Body | Success |
+|---|---|---|---|---|
+| PUT | `/profiles/me/avatar` | onboarded | `file` (JPEG/PNG/WebP, max 5 MB) | 200 `MediaDto` |
+| DELETE | `/profiles/me/avatar` | onboarded | | 204 |
+| PUT | `/pets/{id}/photo` | Owner of the pet | `file` (JPEG/PNG/WebP, max 5 MB) | 200 `MediaDto` |
+| DELETE | `/pets/{id}/photo` | Owner of the pet | | 204 |
+| POST | `/caregivers/me/documents` | Caregiver | `file` (PDF/JPEG/PNG, max 10 MB) + `documentType` (`NationalId`, `Certificate`, `Other`) | 201 `CaregiverDocumentDto` |
+| GET | `/caregivers/me/documents` | Caregiver | | 200 `CaregiverDocumentDto[]` |
+| DELETE | `/caregivers/me/documents/{id}` | Caregiver | | 204; 409 if already approved |
+| GET | `/admin/caregivers/{id}/documents` | Admin | | 200 `CaregiverDocumentDto[]` |
+| GET | `/documents/{id}/url` | that caregiver or an admin | | 200 `{ "url": "...", "expiresAt": "..." }`, the link works for **10 minutes** |
+
+**MediaDto**: `{ "path": "avatars/<userId>/<random>.jpg", "url": "https://...public URL..." }`.
+
+**CaregiverDocumentDto**: `id, documentType, originalFileName, contentType, fileSizeBytes, status, rejectionReason, createdAt`. Documents are **private**: they can only be opened through the signed link above. When an admin approves or rejects the caregiver, pending documents get the same status.
+
+**Showing images.** `ProfileDto.avatarPath`, `PetDto.photoPath` and the caregivers' `avatarPath` (search and detail) hold the storage **path**, or `null` when there is no image. Build the image URL like this:
+
+~~~ts
+const imageUrl = (path?: string | null) =>
+  path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/public-media/${path}` : '/placeholder.png';
+~~~
+
+Every upload gets a new file name, so a changed avatar is never served from an old browser cache.
+
+**Upload from the browser**
+
+~~~ts
+const form = new FormData();
+form.append('file', fileInput.files[0]);
+await fetch(`${API}/profiles/me/avatar`, { method: 'PUT', headers: { Authorization: `Bearer ${token}` }, body: form });
+// do NOT set Content-Type yourself; the browser adds the multipart boundary
+~~~
+
+**Errors:** 400 `errors.file` (empty, too large, unsupported type) or invalid `documentType` · 404 pet or document not found / not yours · 409 deleting an approved document · 422 more than 10 documents.
+
+---
+
 ## 6. Coming next
 
 Pets, caregivers (search, services, availability), bookings, reviews, messaging (sent via the API, live updates via Supabase Realtime), notifications and admin endpoints will be added here as they are built.
@@ -528,3 +570,4 @@ Pets, caregivers (search, services, availability), bookings, reviews, messaging 
 | 0.5 | 2026-11-19 | Added reviews (5.8) |
 | 0.6 | 2026-11-24 | Added messaging with Realtime notes (5.9) and notifications (5.10) |
 | 0.7 | 2026-11-24 | Added reports (5.11) and admin endpoints (5.12) |
+| 0.8 | 2026-11-24 | Added file uploads (5.13); `avatarPath` on profile and caregiver DTOs, `photoPath` on PetDto |

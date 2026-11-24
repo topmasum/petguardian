@@ -10,7 +10,7 @@ public sealed class FakeProfileService(ICurrentUser currentUser) : IProfileServi
         Task.FromResult(new ProfileDto(
             currentUser.UserId, "test@example.com", "Test User",
             currentUser.Role, currentUser.Role is not null,
-            null, "Dhaka", null, true, 0m, 0, DateTimeOffset.UtcNow));
+            null, "Dhaka", null, true, 0m, 0, DateTimeOffset.UtcNow, null));
 
     public Task<ProfileDto> CompleteOnboardingAsync(OnboardingRequest request, CancellationToken cancellationToken) =>
         throw new NotSupportedException();

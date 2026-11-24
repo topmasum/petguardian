@@ -52,7 +52,8 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSerilogRequestLogging();
 
-if (app.Environment.IsDevelopment())
+// Swagger: always in Development; in Production only if Swagger__Enabled=true is set.
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.MapOpenApi().AllowAnonymous();
     app.UseSwaggerUI(options =>

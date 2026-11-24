@@ -26,7 +26,7 @@ public sealed class ProfileService(
             .Select(p => new ProfileDto(
                 p.Id, p.Email, p.FullName, p.Role, p.Role != null,
                 p.PhoneNumber, p.City, p.Area, p.IsActive,
-                p.AverageRating, p.ReviewCount, p.CreatedAt))
+                p.AverageRating, p.ReviewCount, p.CreatedAt, p.AvatarPath))
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException("Profile not found.");
     }

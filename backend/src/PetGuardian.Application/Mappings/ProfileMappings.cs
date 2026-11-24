@@ -9,5 +9,5 @@ public static class ProfileMappings
     public static ProfileDto ToDto(this Profile p) => new(
         p.Id, p.Email, p.FullName, p.Role, p.Role != null,
         p.PhoneNumber, p.City, p.Area, p.IsActive,
-        p.AverageRating, p.ReviewCount, p.CreatedAt);
+        p.AverageRating, p.ReviewCount, p.CreatedAt, p.AvatarPath);
 }

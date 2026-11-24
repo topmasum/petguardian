@@ -87,7 +87,8 @@ public sealed class CaregiverProfileService(
                 c.Profile.ReviewCount,
                 c.Services.Where(s => s.IsActive && (service == null || s.ServiceType == service))
                           .Min(s => (decimal?)s.Price),
-                c.Services.Where(s => s.IsActive).Select(s => s.ServiceType).ToList()))
+                c.Services.Where(s => s.IsActive).Select(s => s.ServiceType).ToList(),
+                c.Profile.AvatarPath))
             .ToListAsync(ct);
 
         return new PagedResult<CaregiverSummaryDto>(items, q.Page, q.PageSize, total);
@@ -214,7 +215,7 @@ public sealed class CaregiverProfileService(
         var d = await source.AsNoTracking().Select(c => new
         {
             c.Id, c.Profile.FullName, c.Bio, c.YearsOfExperience, c.City, c.Area, c.TimeZone,
-            c.VerificationStatus, c.Profile.AverageRating, c.Profile.ReviewCount,
+            c.VerificationStatus, c.Profile.AverageRating, c.Profile.ReviewCount, c.Profile.AvatarPath,
             Services = c.Services.Where(s => s.IsActive)
                 .Select(s => new CaregiverServiceDto(s.Id, s.ServiceType, s.Price, s.PriceUnit, s.Description))
                 .ToList(),
@@ -230,6 +231,7 @@ public sealed class CaregiverProfileService(
             d.Id, d.FullName, d.Bio, d.YearsOfExperience, d.City, d.Area, d.TimeZone,
             d.VerificationStatus, d.AverageRating, d.ReviewCount,
             d.Services.OrderBy(s => s.ServiceType).ToList(),
-            d.Slots.OrderBy(s => s.DayOfWeek).ThenBy(s => s.StartTime).ToList());
+            d.Slots.OrderBy(s => s.DayOfWeek).ThenBy(s => s.StartTime).ToList(),
+            d.AvatarPath);
     }
 }

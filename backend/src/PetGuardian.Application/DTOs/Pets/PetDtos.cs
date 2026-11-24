@@ -14,7 +14,8 @@ public sealed record PetDto(
     string? MedicalNotes,
     string? BehaviorNotes,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    string? PhotoPath);
 
 /// <summary>Body for POST and PUT. PUT is a full replacement: send every field.</summary>
 public sealed record PetRequest(
