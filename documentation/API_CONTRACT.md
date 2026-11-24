@@ -1,7 +1,7 @@
 ﻿# PetGuardian API Contract
 
-**Version:** 0.5 (Phase 6: reviews)
-**Last updated:** 2026-11-19
+**Version:** 0.6 (Phase 7: messaging and notifications)
+**Last updated:** 2026-11-24
 **Maintained by:** backend. Every endpoint or DTO change MUST update this file in the same pull request.
 
 ---
@@ -394,6 +394,72 @@ After each review the reviewee's `averageRating` (2 decimals) and `reviewCount` 
 
 ---
 
+### 5.9 Messaging (chat)
+
+Each booking has at most one conversation, between its owner and caregiver. **Messages are always sent through the API**. The frontend only *listens* to Supabase Realtime for live updates; it never writes to the database directly.
+
+| Method | URL | Who | Success |
+|---|---|---|---|
+| POST | `/conversations` body `{ "bookingId": "..." }` | that booking's owner or caregiver | **201** new or **200** existing, `ConversationSummaryDto` |
+| GET | `/conversations?page=&pageSize=` | onboarded | 200, `PagedResult<ConversationSummaryDto>` (inbox, latest activity first) |
+| GET | `/conversations/{id}/messages?before=&limit=` | participant | 200, `MessageDto[]` **newest first**; `limit` 1-100 (default 50) |
+| POST | `/conversations/{id}/messages` body `{ "body": "..." }` | participant | 201, `MessageDto` |
+| POST | `/conversations/{id}/read` | participant | 204 (unread count becomes 0, the chat's message notifications are marked read) |
+
+**ConversationSummaryDto**: `id, bookingId, otherUserId, otherUserName, lastMessage, lastMessageAt, unreadCount, createdAt`.
+
+**MessageDto**: `id, conversationId, senderId, senderName, body, createdAt`. Compare `senderId` with your own user id to style "my" messages.
+
+Load earlier messages: send `before` = the `createdAt` of the oldest message you already have.
+
+The recipient gets **one** `NewMessage` notification per chat until they read it, so a burst of messages doesn't spam them.
+
+**Errors:** 400 empty message or longer than 2000 characters, bad `limit`/paging · 404 booking or conversation not found or not yours.
+
+**Live updates with Supabase Realtime (frontend)**
+
+Use the same `supabase` client the user signed in with. Row Level Security only delivers rows the user is allowed to see (their own conversations and notifications).
+
+~~~ts
+// New messages in the open chat
+const channel = supabase
+  .channel(`conversation:${conversationId}`)
+  .on('postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
+      (payload) => addMessage(payload.new))   // payload.new uses snake_case columns: id, sender_id, body, created_at
+  .subscribe();
+
+// My notifications (badge counter)
+supabase
+  .channel(`notifications:${userId}`)
+  .on('postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'notifications', filter: `recipient_id=eq.${userId}` },
+      () => refreshUnreadCount())
+  .subscribe();
+
+// When leaving the page
+supabase.removeChannel(channel);
+~~~
+
+A Realtime payload has no `senderName`. Use the conversation's `otherUserName`, or refetch through the API.
+
+### 5.10 Notifications
+
+| Method | URL | Who | Success |
+|---|---|---|---|
+| GET | `/notifications?unreadOnly=&page=&pageSize=` | onboarded | 200, `PagedResult<NotificationDto>`, newest first |
+| GET | `/notifications/unread-count` | onboarded | 200, `{ "count": 3 }` |
+| POST | `/notifications/{id}/read` | the recipient | 204 (calling it again is fine) |
+| POST | `/notifications/read-all` | onboarded | 204 |
+
+**NotificationDto**: `id, type, title, body, bookingId, conversationId, isRead, readAt, createdAt`. Use `bookingId` / `conversationId` to open the right page when the user clicks a notification.
+
+**Types:** `BookingRequested, BookingAccepted, BookingRejected, BookingCancelled, BookingStarted, BookingCompleted, BookingExpired, NewMessage, NewReview, VerificationApproved, VerificationRejected, AccountSuspended`.
+
+**Errors:** 404 notification not found or not yours.
+
+---
+
 ## 6. Coming next
 
 Pets, caregivers (search, services, availability), bookings, reviews, messaging (sent via the API, live updates via Supabase Realtime), notifications and admin endpoints will be added here as they are built.
@@ -407,3 +473,4 @@ Pets, caregivers (search, services, availability), bookings, reviews, messaging 
 | 0.3 | 2026-11-18 | Added caregiver search, profiles, services, availability (5.6) |
 | 0.4 | 2026-11-19 | Added bookings (5.7) |
 | 0.5 | 2026-11-19 | Added reviews (5.8) |
+| 0.6 | 2026-11-24 | Added messaging with Realtime notes (5.9) and notifications (5.10) |
