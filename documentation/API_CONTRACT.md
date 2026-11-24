@@ -1,6 +1,6 @@
 ﻿# PetGuardian API Contract
 
-**Version:** 0.6 (Phase 7: messaging and notifications)
+**Version:** 0.7 (Phase 8: admin and reports)
 **Last updated:** 2026-11-24
 **Maintained by:** backend. Every endpoint or DTO change MUST update this file in the same pull request.
 
@@ -460,6 +460,59 @@ A Realtime payload has no `senderName`. Use the conversation's `otherUserName`, 
 
 ---
 
+### 5.11 Reports (any onboarded user)
+
+| Method | URL | Success |
+|---|---|---|
+| POST | `/reports` | 201, `ReportDto` |
+
+~~~json
+{ "targetType": "Review", "targetId": "...", "reason": "Abusive language", "description": "optional details" }
+~~~
+
+| Field | Rules |
+|---|---|
+| `targetType` | `Profile`, `Review`, `Booking` or `Message` |
+| `targetId` | must be something you can see: any user (not yourself), a visible review you didn't write, **your** booking, a message someone else sent in **your** chat |
+| `reason` | required, max 100 (short category, e.g. "Harassment", "Fake profile", "No-show") |
+| `description` | optional, max 2000 |
+
+**ReportDto**: `id, reporterId, reporterName, targetType, targetId, reason, description, status, resolvedById, resolvedAt, resolutionNote, createdAt`.
+
+**Errors:** 400 validation · 404 target not found or not visible to you · 409 you already have an open report on this target · 422 reporting yourself.
+
+### 5.12 Admin (role `Admin` only, everything else gets 403)
+
+All routes are under `/admin`. **Every change is written to the audit log** together with the change itself.
+
+| Method | URL | Body | Success / notes |
+|---|---|---|---|
+| GET | `/admin/stats` | | `AdminStatsDto`: users per role, not onboarded, suspended, pending verifications, open reports, hidden reviews, `bookingsByStatus` |
+| GET | `/admin/users?role=&isActive=&search=&page=&pageSize=` | | `PagedResult<AdminUserDto>`; `search` matches name or email |
+| POST | `/admin/users/{id}/suspend` | `{ "reason": "..." }` required | 204. The user is blocked **on their next request**. Their Pending/Accepted bookings are cancelled and the other party is notified. 403 if the target is an admin or yourself, 409 if already suspended |
+| POST | `/admin/users/{id}/reactivate` | | 204, 409 if not suspended |
+| GET | `/admin/verifications?status=Pending&page=` | | `PagedResult<VerificationRequestDto>`, oldest request first |
+| POST | `/admin/caregivers/{id}/approve` | | 204, the caregiver appears in search; 409 unless status is `Pending` |
+| POST | `/admin/caregivers/{id}/reject` | `{ "reason": "..." }` required | 204, the caregiver is notified with the reason and can submit again; 409 unless `Pending` |
+| GET | `/admin/reviews?hidden=&revieweeId=&page=` | | `PagedResult<AdminReviewDto>` (includes hidden ones) |
+| POST | `/admin/reviews/{id}/hide` | `{ "reason": "..." }` required | 204, the reviewee's rating is recalculated without it |
+| POST | `/admin/reviews/{id}/unhide` | | 204, the rating is recalculated |
+| GET | `/admin/reports?status=&page=` | | `PagedResult<ReportDto>`, oldest first (a queue) |
+| POST | `/admin/reports/{id}/resolve` | `{ "note": "..." }` optional | 204; 409 if already closed |
+| POST | `/admin/reports/{id}/dismiss` | `{ "note": "..." }` optional | 204; 409 if already closed |
+| GET | `/admin/bookings?status=&userId=&page=` | | `PagedResult<BookingSummaryDto>` (all bookings, newest first) |
+| GET | `/admin/audit-log?targetType=&targetId=&page=` | | `PagedResult<AdminActionDto>`: `id, adminId, adminName, actionType, targetType, targetId, details, createdAt` |
+
+Admin `pageSize` is 1-100 (default 20).
+
+**AdminUserDto**: `id, email, fullName, role, isActive, suspendedAt, suspensionReason, verificationStatus (caregivers only), averageRating, reviewCount, createdAt`.
+
+**VerificationRequestDto**: `caregiverId, fullName, email, phoneNumber, city, area, bio, yearsOfExperience, status, activeServices, availabilitySlots, documents, updatedAt`.
+
+**AdminReviewDto**: `id, bookingId, reviewerId, reviewerName, revieweeId, revieweeName, rating, comment, isHidden, hiddenReason, createdAt`.
+
+---
+
 ## 6. Coming next
 
 Pets, caregivers (search, services, availability), bookings, reviews, messaging (sent via the API, live updates via Supabase Realtime), notifications and admin endpoints will be added here as they are built.
@@ -474,3 +527,4 @@ Pets, caregivers (search, services, availability), bookings, reviews, messaging 
 | 0.4 | 2026-11-19 | Added bookings (5.7) |
 | 0.5 | 2026-11-19 | Added reviews (5.8) |
 | 0.6 | 2026-11-24 | Added messaging with Realtime notes (5.9) and notifications (5.10) |
+| 0.7 | 2026-11-24 | Added reports (5.11) and admin endpoints (5.12) |
