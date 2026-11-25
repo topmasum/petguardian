@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { NotificationBell } from "./NotificationBell";
 
 const PUBLIC_LINKS = [
   { href: "/#services", label: "Services" },
@@ -16,8 +17,8 @@ const PUBLIC_LINKS = [
 ];
 
 const APP_LINKS: Record<string, { href: string; label: string }[]> = {
-  Owner: [{ href: "/caregivers", label: "Find care" }, { href: "/pets", label: "My pets" }, { href: "/bookings", label: "Bookings" }],
-  Caregiver: [{ href: "/bookings", label: "Bookings" }],
+  Owner: [{ href: "/caregivers", label: "Find care" }, { href: "/pets", label: "My pets" }, { href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }],
+  Caregiver: [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }, { href: "/caregiver/setup", label: "My profile" }],
   Admin: [],
 };
 
@@ -70,6 +71,8 @@ export function SiteHeader() {
           {loading ? (
             <span className="h-10 w-28" />
           ) : signedIn ? (
+            <>
+            {profile?.isOnboarded && <NotificationBell userId={profile.id} />}
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
@@ -99,6 +102,7 @@ export function SiteHeader() {
                 </div>
               )}
             </div>
+            </>
           ) : (
             <>
               <Link href="/login" className="hidden rounded-full px-3 py-2 font-bold text-heading hover:text-green-ink sm:inline-block">Sign in</Link>

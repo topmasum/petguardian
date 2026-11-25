@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -106,10 +106,13 @@ function ReviewBox({ booking, otherName }: { booking: BookingDetail; otherName: 
 function BookingView() {
   const { id } = useParams<{ id: string }>();
   const params = useSearchParams();
+  const router = useRouter();
   const { profile } = useAuth();
   const { data: b, error, loading, setData } = useApi<BookingDetail>(`/bookings/${id}`);
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [asking, setAsking] = useState<Action | null>(null);
+  const [reason, setReason] = useState("");
 
   if (loading && !b) return <Page narrow><Loading /></Page>;
   if (error || !b) return <Page narrow><ErrorBox message={error ?? "Booking not found."} /></Page>;
@@ -117,20 +120,26 @@ function BookingView() {
   const isCaregiver = profile?.id === b.caregiverId;
   const otherName = isCaregiver ? b.ownerName : b.caregiverName;
 
-  async function run(a: Action) {
-    let reason: string | null = null;
+  function choose(a: Action) {
+    setActionError(null);
     if (a.askReason) {
-      reason = prompt(`${a.label}: add a short reason for ${otherName} (optional)`);
-      if (reason === null) return; // dialog dismissed
+      setReason("");
+      setAsking(a);
+    } else {
+      void run(a);
     }
+  }
+
+  async function run(a: Action) {
     setBusy(a.key);
     setActionError(null);
     try {
       const updated = await api<BookingDetail>(`/bookings/${b!.id}/${a.path}`, {
         method: "POST",
-        body: a.askReason ? { reason: reason?.trim() || null } : undefined,
+        body: a.askReason ? { reason: reason.trim() || null } : undefined,
       });
       setData(updated);
+      setAsking(null);
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : "That didn't work. Try again.");
     } finally {
@@ -139,6 +148,17 @@ function BookingView() {
   }
 
   const actions = actionsFor(b, isCaregiver);
+
+  async function openChat() {
+    setBusy("chat");
+    try {
+      const c = await api<{ id: string }>("/conversations", { method: "POST", body: { bookingId: b!.id } });
+      router.push(`/messages/${c.id}`);
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : "Couldn't open the chat.");
+      setBusy(null);
+    }
+  }
 
   return (
     <Page narrow>
@@ -165,20 +185,54 @@ function BookingView() {
         {b.cancellationReason && <div className="sm:col-span-2"><p className="text-sm text-muted">Reason given</p><p>{b.cancellationReason}</p></div>}
       </section>
 
-      {actions.length > 0 && (
+      {(
         <div className="mt-6 flex flex-wrap gap-3">
           {actions.map((a) => (
             <button
               key={a.key}
               type="button"
-              onClick={() => run(a)}
-              disabled={busy !== null}
+              onClick={() => choose(a)}
+              disabled={busy !== null || asking !== null}
               className={`btn ${a.tone === "primary" ? "btn-primary" : a.tone === "danger" ? "btn-quiet text-bad" : "btn-quiet"}`}
             >
               {busy === a.key ? "Working…" : a.label}
             </button>
           ))}
+          <button type="button" onClick={openChat} disabled={busy !== null || asking !== null} className="btn btn-quiet">
+            {busy === "chat" ? "Opening…" : `Message ${otherName.split(" ")[0]}`}
+          </button>
         </div>
+      )}
+      {asking && (
+        <form
+          className="card mt-4 grid gap-3 p-5"
+          onSubmit={(e) => { e.preventDefault(); void run(asking); }}
+        >
+          <label htmlFor="action-reason" className="font-bold text-heading">
+            {asking.key === "reject" ? `Decline ${otherName.split(" ")[0]}'s request?` : "Cancel this booking?"}
+          </label>
+          <p className="-mt-2 text-sm text-muted">
+            Add a short reason for {otherName.split(" ")[0]} (optional). They&rsquo;ll see it on the booking.
+          </p>
+          <textarea
+            id="action-reason"
+            className="input"
+            rows={2}
+            maxLength={500}
+            autoFocus
+            placeholder={asking.key === "reject" ? "e.g. I'm away that day" : "e.g. My plans changed"}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" className="btn btn-primary bg-bad! text-white!" disabled={busy !== null}>
+              {busy ? "Working…" : asking.key === "reject" ? "Decline request" : "Cancel booking"}
+            </button>
+            <button type="button" className="btn btn-quiet" disabled={busy !== null} onClick={() => setAsking(null)}>
+              {asking.key === "reject" ? "Keep request" : "Keep booking"}
+            </button>
+          </div>
+        </form>
       )}
       {actionError && <div className="mt-4"><FormMessage>{actionError}</FormMessage></div>}
 

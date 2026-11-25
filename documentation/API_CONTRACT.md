@@ -1,6 +1,6 @@
-﻿# PetGuardian API Contract
+# PetGuardian API Contract
 
-**Version:** 0.8 (Phase 9: files and images)
+**Version:** 0.9 (public home-page reviews)
 **Last updated:** 2026-11-24
 **Maintained by:** backend. Every endpoint or DTO change MUST update this file in the same pull request.
 
@@ -553,6 +553,36 @@ await fetch(`${API}/profiles/me/avatar`, { method: 'PUT', headers: { Authorizati
 
 **Errors:** 400 `errors.file` (empty, too large, unsupported type) or invalid `documentType` · 404 pet or document not found / not yours · 409 deleting an approved document · 422 more than 10 documents.
 
+### 5.14 Public (no login)
+
+#### `GET /public/reviews?limit=6`
+For the home page. Works with or without a token. `limit` is 1–12 (default 6). Cached for 60 seconds.
+
+`items` are the newest **visible** reviews with **4–5 stars** and a comment of at least 15 characters, between users who are not suspended. Names are shortened to `First L.`. The totals cover **all** visible reviews, not only the ones shown.
+
+~~~json
+{
+  "items": [
+    {
+      "id": "…",
+      "reviewerName": "Rahim A.",
+      "reviewerRole": "Owner",
+      "revieweeName": "Karim H.",
+      "revieweeRole": "Caregiver",
+      "serviceType": "DogWalking",
+      "rating": 5,
+      "comment": "Karim was great with Bruno. Highly recommended!",
+      "createdAt": "2026-11-20T10:00:00+00:00"
+    }
+  ],
+  "totalReviews": 2,
+  "averageRating": 5.0,
+  "verifiedCaregivers": 2
+}
+~~~
+
+**Errors:** 400 `errors.limit` out of range.
+
 ---
 
 ## 6. Coming next
@@ -571,3 +601,4 @@ Pets, caregivers (search, services, availability), bookings, reviews, messaging 
 | 0.6 | 2026-11-24 | Added messaging with Realtime notes (5.9) and notifications (5.10) |
 | 0.7 | 2026-11-24 | Added reports (5.11) and admin endpoints (5.12) |
 | 0.8 | 2026-11-24 | Added file uploads (5.13); `avatarPath` on profile and caregiver DTOs, `photoPath` on PetDto |
+| 0.9 | 2026-11-25 | Added public home-page reviews (5.14) |

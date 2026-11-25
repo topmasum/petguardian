@@ -20,3 +20,11 @@ public sealed class ReviewListQueryValidator : AbstractValidator<ReviewListQuery
         RuleFor(x => x.PageSize).InclusiveBetween(1, 50);
     }
 }
+
+public sealed class ReviewHighlightsQueryValidator : AbstractValidator<ReviewHighlightsQuery>
+{
+    public ReviewHighlightsQueryValidator()
+    {
+        RuleFor(x => x.Limit).InclusiveBetween(1, 12);
+    }
+}

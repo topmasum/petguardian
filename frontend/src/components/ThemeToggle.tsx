@@ -42,4 +42,4 @@ export function ThemeToggle() {
 }
 
 /** Runs before the page paints, so there's no light flash in dark mode. */
-export const themeScript = `(function(){try{var t=localStorage.getItem('pg-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();`;
+export const themeScript = `(function(){try{var t=localStorage.getItem('pg-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add('js')})();`;

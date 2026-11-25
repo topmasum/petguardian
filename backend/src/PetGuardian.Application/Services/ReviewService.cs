@@ -15,7 +15,8 @@ public sealed class ReviewService(
     IAppDbContext db,
     ICurrentUser currentUser,
     IValidator<CreateReviewRequest> createValidator,
-    IValidator<ReviewListQuery> listValidator) : IReviewService
+    IValidator<ReviewListQuery> listValidator,
+    IValidator<ReviewHighlightsQuery> highlightsValidator) : IReviewService
 {
     private static readonly Expression<Func<Review, ReviewDto>> ToDto = r => new ReviewDto(
         r.Id, r.BookingId,
@@ -106,6 +107,59 @@ public sealed class ReviewService(
             .ToListAsync(ct);
 
         return new PagedResult<ReviewDto>(items, query.Page, query.PageSize, total);
+    }
+
+    public async Task<ReviewHighlightsDto> GetHighlightsAsync(ReviewHighlightsQuery query, CancellationToken ct)
+    {
+        await highlightsValidator.ValidateAndThrowAsync(query, ct);
+
+        // Only visible reviews between active (not suspended) users, with a real comment.
+        var rows = await db.Reviews.AsNoTracking()
+            .Where(r => !r.IsHidden
+                        && r.Rating >= 4
+                        && r.Comment != null && r.Comment.Length >= 15
+                        && r.Reviewer.IsActive && r.Reviewee.IsActive)
+            .OrderByDescending(r => r.CreatedAt).ThenBy(r => r.Id)
+            .Take(query.Limit)
+            .Select(r => new
+            {
+                r.Id,
+                ReviewerName = r.Reviewer.FullName,
+                ReviewerRole = r.Reviewer.Role,
+                RevieweeName = r.Reviewee.FullName,
+                RevieweeRole = r.Reviewee.Role,
+                r.Booking.ServiceType,
+                r.Rating,
+                r.Comment,
+                r.CreatedAt
+            })
+            .ToListAsync(ct);
+
+        var items = rows.Select(r => new FeaturedReviewDto(
+            r.Id, ShortName(r.ReviewerName), r.ReviewerRole,
+            ShortName(r.RevieweeName), r.RevieweeRole,
+            r.ServiceType, r.Rating, r.Comment!, r.CreatedAt)).ToList();
+
+        // Totals cover every visible review (not only the good ones shown above).
+        var visible = db.Reviews.Where(r => !r.IsHidden);
+        var total = await visible.CountAsync(ct);
+        var average = total == 0 ? 0m : await visible.AverageAsync(r => (decimal)r.Rating, ct);
+        var caregivers = await db.CaregiverProfiles.CountAsync(
+            c => c.VerificationStatus == VerificationStatus.Approved && c.Profile.IsActive, ct);
+
+        return new ReviewHighlightsDto(items, total, Math.Round(average, 1, MidpointRounding.AwayFromZero), caregivers);
+    }
+
+    /// <summary>"Karim Hossain" becomes "Karim H." so full names are not published.</summary>
+    public static string ShortName(string fullName)
+    {
+        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length switch
+        {
+            0 => "PetGuardian user",
+            1 => parts[0],
+            _ => $"{parts[0]} {char.ToUpperInvariant(parts[^1][0])}."
+        };
     }
 
     public async Task RecalculateRatingAsync(Guid userId, CancellationToken ct)

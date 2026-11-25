@@ -191,3 +191,68 @@ export const STATUS_LABELS: Record<BookingStatus, string> = {
   Cancelled: "Cancelled",
   Expired: "Expired",
 };
+
+// ---------- caregiver setup ----------
+export interface CaregiverDocument {
+  id: string;
+  documentType: "NationalId" | "Certificate" | "Other";
+  originalFileName: string;
+  contentType: string;
+  fileSizeBytes: number;
+  status: VerificationStatus;
+  rejectionReason: string | null;
+  createdAt: string;
+}
+
+// ---------- messaging ----------
+export interface ConversationSummary {
+  id: string;
+  bookingId: string | null;
+  otherUserId: string;
+  otherUserName: string;
+  lastMessage: string | null;
+  lastMessageAt: string | null;
+  unreadCount: number;
+  createdAt: string;
+}
+
+export interface Message {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  senderName: string;
+  body: string | null;
+  createdAt: string;
+}
+
+// ---------- notifications ----------
+export interface AppNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  bookingId: string | null;
+  conversationId: string | null;
+  isRead: boolean;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface FeaturedReview {
+  id: string;
+  reviewerName: string;
+  reviewerRole: UserRole | null;
+  revieweeName: string;
+  revieweeRole: UserRole | null;
+  serviceType: ServiceType;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export interface ReviewHighlights {
+  items: FeaturedReview[];
+  totalReviews: number;
+  averageRating: number;
+  verifiedCaregivers: number;
+}

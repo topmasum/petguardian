@@ -16,9 +16,9 @@ const NEXT_STEPS: Record<UserRole, Item[]> = {
     { title: "Your bookings", text: "Requests, upcoming visits and past care.", href: "/bookings", Icon: Bowl },
   ],
   Caregiver: [
-    { title: "Set up your profile", text: "Bio, experience and where you work.", Icon: Paw },
-    { title: "Services and prices", text: "Choose what you offer and what it costs.", Icon: Leash },
-    { title: "Weekly hours", text: "Owners can only book you inside these times.", Icon: Bowl },
+    { title: "Set up your profile", text: "Bio, experience, documents, and send it for checking.", href: "/caregiver/setup", Icon: Paw },
+    { title: "Services and prices", text: "Choose what you offer and what it costs.", href: "/caregiver/setup", Icon: Leash },
+    { title: "Weekly hours", text: "Owners can only book you inside these times.", href: "/caregiver/setup", Icon: Bowl },
     { title: "Booking requests", text: "Accept, decline, start and complete bookings.", href: "/bookings", Icon: Ball },
   ],
   Admin: [
