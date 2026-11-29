@@ -34,7 +34,7 @@ function LoginForm() {
 
     const profile = await refreshProfile();
     const next = params.get("next");
-    router.replace(profile && !profile.isOnboarded ? "/onboarding" : next?.startsWith("/") ? next : "/home");
+    router.replace(profile && !profile.isOnboarded ? "/onboarding" : next && next.startsWith("/") && !next.startsWith("//") ? next : "/home");
   }
 
   return (
